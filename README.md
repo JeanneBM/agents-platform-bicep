@@ -8,7 +8,7 @@ reuse those resources. Each source repository retains its independent lab script
 recovery checks; `tset-app` is the deliberately misspelled image alias used in
 the recovery scenario.
 
-## Running agents
+## Architecture
 
 ```mermaid
 flowchart TD
@@ -19,18 +19,20 @@ flowchart TD
                 R -->|"Policy, change and verification"| APP["test-app: nginx placeholder"]
                 APP -->|"State and events"| D
             end
-            RAG["Conversational RAG agent"] -->|"MCP retrieval"| SEARCH["Azure AI Search"]
+            RAG["Foundry prompt agent"] -->|"MCP retrieval"| SEARCH["Azure AI Search"]
             RAG --> MODEL["Foundry model"]
             D --> MODEL
         end
         subgraph HOST["Platform host: local processes"]
+            CLIENT["Local RAG client"]
             CI["LangGraph CI Repair"] --> HUMAN["Human approval"]
             MON["Continuous Observability Monitor"] --> REPORT["Findings and collection health"]
         end
+        CLIENT --> RAG
         CI --> MODEL
         D -.->|"Read-only pod logs"| MON
         R -.->|"Read-only pod logs"| MON
-        RAG -.->|"RAG client events: JSONL"| MON
+        CLIENT -.->|"RAG client events: JSONL"| MON
         CI -.->|"Graph events: JSONL"| MON
     end
 ```
